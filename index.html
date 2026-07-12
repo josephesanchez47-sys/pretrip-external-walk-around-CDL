@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Annie's CDL Pre-Trip Inspection Grader</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f9; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .header { text-align: center; background: #002f6c; color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        .step-counter { color: #ffb300; font-weight: bold; font-size: 14px; }
+        .api-box { background: #fff3e0; border: 1px solid #ffe082; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        .api-box label { font-weight: bold; display: block; margin-bottom: 5px; font-size: 14px; }
+        .api-input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px; margin-bottom: 8px; }
+        .api-link { font-size: 13px; color: #002f6c; font-weight: bold; text-decoration: underline; }
+        .video-btn { display: block; width: 100%; text-align: center; background: #e53935; color: white; padding: 12px; border: none; border-radius: 6px; font-weight: bold; text-decoration: none; margin-bottom: 20px; cursor: pointer; box-sizing: border-box; }
+        .targets-box { border: 1px solid #ddd; background: #fafafa; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        .targets-box h3 { margin-top: 0; color: #002f6c; }
+        .targets-box ul { padding-left: 20px; }
+        .targets-box li { margin-bottom: 8px; }
+        .targets-box li.covered { color: #2e7d32; font-weight: bold; }
+        .targets-box li.covered::marker { content: "✓  "; }
+        .voice-section { text-align: center; margin-bottom: 20px; }
+        .mic-btn { background: #002f6c; color: white; border: none; padding: 15px 30px; font-size: 16px; font-weight: bold; border-radius: 30px; cursor: pointer; transition: background 0.2s; }
+        .mic-btn.recording { background: #d32f2f; }
+        .status-msg { margin-top: 10px; font-style: italic; color: #666; }
+        .results-box { background: #e8f5e9; border-left: 5px solid #4caf50; padding: 15px; border-radius: 6px; display: none; margin-top: 20px; }
+        .transcript-box { background: #f3f7ff; border-left: 5px solid #1e88e5; padding: 15px; border-radius: 6px; margin-top: 20px; }
+        .transcript-box h3 { margin: 0 0 10px 0; color: #0d47a1; }
+        .transcript-current { background: #fff; border: 1px solid #d8e3ff; border-radius: 6px; padding: 10px; min-height: 44px; }
+        .transcript-history { margin-top: 10px; max-height: 140px; overflow-y: auto; background: #fff; border: 1px solid #d8e3ff; border-radius: 6px; padding: 8px 10px; }
+        .transcript-history p { margin: 6px 0; font-size: 13px; color: #334; }
+        .nav-bar { display: flex; justify-content: space-between; margin-top: 30px; }
+        .nav-btn { background: #002f6c; color: white; border: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+        .nav-btn:disabled { background: #b0bec5; cursor: not-allowed; }
+        @media (max-width: 640px) {
+            body { padding: 10px; }
+            .container { padding: 14px; border-radius: 10px; }
+            .header { padding: 12px; }
+            .video-btn, .mic-btn, .nav-btn { width: 100%; box-sizing: border-box; }
+            .mic-btn { padding: 14px 18px; font-size: 15px; }
+            .nav-bar { flex-direction: column; gap: 10px; }
+            .targets-box, .results-box, .transcript-box, .api-box { padding: 12px; }
+            .transcript-history { max-height: 180px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="step-counter" id="page-indicator">PAGE 1 OF 8</div>
+        <h2 id="section-title">Front of Vehicle</h2>
+    </div>
+
+    <a href="#" id="video-link" target="_blank" class="video-btn">📺 Watch Section QR Tutorial Video</a>
+
+    <div id="targets-box" class="targets-box">
+        <h3>Required Verbatim Components:</h3>
+        <ul id="targets-list"></ul>
+    </div>
+
+    <div class="voice-section">
+        <button id="mic-button" type="button" class="mic-btn">🎙️ Start Inspection Voice Capture</button>
+        <div id="status-text" class="status-msg">Microphone ready. Press start and speak your inspection items.</div>
+    </div>
+
+    <div id="results-box" class="results-box">
+        <h3 id="score-text">Checklist Status</h3>
+        <p><strong>Covered items:</strong> <span id="passed-items">None</span></p>
+        <p style="color: #c62828;"><strong>Missed items:</strong> <span id="missing-items">None</span></p>
+    </div>
+
+    <div id="transcript-box" class="transcript-box">
+        <h3>What You Said</h3>
+        <div id="transcript-current" class="transcript-current">No transcript yet for this step.</div>
+        <div id="transcript-history" class="transcript-history">Only the current test is shown. Prior test words are cleared when you start again.</div>
+    </div>
+
+    <div class="nav-bar">
+        <button id="prev-btn" type="button" class="nav-btn" disabled>◀ Back Step</button>
+        <button id="next-btn" type="button" class="nav-btn">Next Step ▶</button>
+    </div>
+</div>
+
+<!-- Load application logic files -->
+<script src="checklist.js"></script>
+<script src="app.js"></script>
+<script src="backend.js"></script>
+</body>
+</html>
